@@ -1,0 +1,187 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Login / Cadastro</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; font-family: Arial, Helvetica, sans-serif; background: linear-gradient(135deg,#0a0a0f 0%, #1c0f2e 100%); color: #eee; }
+
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 380px;
+      max-width: calc(100% - 48px);
+      background: #12091d;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .card-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 18px;
+    }
+
+    .card h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #b78cff;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* Switch */
+    .switch { display:flex; align-items:center; gap:10px; }
+    .switch-label { font-size: 12px; color: rgba(255,255,255,0.7); }
+
+    .breaker {
+      width:56px; height:30px;
+      background:#1f1233;
+      border-radius:20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      padding:4px;
+      cursor:pointer;
+      position: relative;
+    }
+
+    .knob {
+      width:22px; height:22px;
+      background:#b78cff;
+      border-radius:50%;
+      transition: transform .3s ease;
+    }
+
+    .card.signup .knob { transform: translateX(26px); background:#6f3faf; }
+
+    /* Form */
+    form { display:flex; flex-direction:column; gap:12px; }
+
+    .card p { margin: 0; }
+    .card input[type="text"],
+    .card input[type="password"],
+    .card input[type="email"] {
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #1a0f2a;
+      color: #fff;
+      font-size:14px;
+      outline: none;
+    }
+    .card input:focus { border-color: #b78cff; box-shadow: 0 0 8px #b78cff50; }
+
+    /* Botões */
+    .btn {
+      display:block;
+      width:100%;
+      padding:10px 14px;
+      border-radius:10px;
+      background: linear-gradient(90deg,#b78cff,#6f3faf);
+      color:#fff;
+      font-weight:600;
+      border:none;
+      cursor:pointer;
+      font-size:14px;
+      transition: opacity .2s ease, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+
+    /* Botões cadastro diferentes */
+    .btn-desbravador { background: linear-gradient(90deg,#6f3faf,#b78cff); margin-bottom:10px; }
+    .btn-diretor { background: linear-gradient(90deg,#4c1c75,#9f6fff); }
+
+    /* Cadastro links */
+    #signup-area { text-align:center; }
+    #signup-area .subtitle { margin-bottom:12px; color:#ccc; }
+
+    /* Responsivo */
+    @media (max-width:420px){
+      .card { padding:20px; width:95%; border-radius:12px; }
+      .breaker { width:48px; height:28px; padding:3px; }
+      .knob { width:20px; height:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="card-header">
+        <div>
+          <h1 id="card-title">Entrar</h1>
+          <div class="subtitle" id="card-sub">Bem-vindo DBV — faça login na sua conta</div>
+        </div>
+        <div class="switch">
+          <div class="switch-label">Clique para se cadastrar!</div>
+          <div class="breaker" id="breaker">
+            <div class="knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login -->
+      <div id="login-area">
+        <form method="POST">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn">Entrar</button>
+        </form>
+      </div>
+
+      <!-- Cadastro -->
+      <div id="signup-area" style="display:none;">
+        <p class="subtitle">Escolha como deseja se cadastrar:</p>
+        <a href="{% url 'cadastro_desbravador' %}" class="btn btn-desbravador">Cadastro Desbravador</a>
+        <a href="{% url 'cadastro_diretor' %}" class="btn btn-diretor">Cadastro Diretor</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    const breaker = document.getElementById('breaker');
+    const loginArea = document.getElementById('login-area');
+    const signupArea = document.getElementById('signup-area');
+    const title = document.getElementById('card-title');
+    const sub = document.getElementById('card-sub');
+
+    let isSignup = false;
+
+    function setMode(signup){
+      isSignup = signup;
+      if(isSignup){
+        card.classList.add('signup');
+        title.textContent = 'Cadastrar';
+        sub.textContent = 'Escolha seu tipo de cadastro';
+        loginArea.style.display = 'none';
+        signupArea.style.display = 'block';
+      } else {
+        card.classList.remove('signup');
+        title.textContent = 'Entrar';
+        sub.textContent = 'Bem-vindo — faça login na sua conta';
+        loginArea.style.display = 'block';
+        signupArea.style.display = 'none';
+      }
+    }
+
+    breaker.addEventListener('click', () => setMode(!isSignup));
+  </script>
+</body>
+</html>
